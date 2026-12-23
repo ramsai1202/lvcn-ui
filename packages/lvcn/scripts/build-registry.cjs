@@ -171,54 +171,6 @@ function normalizeContent(content) {
     .replace(/\r\n/g, '\n'); // Normalize line endings
 }
 
-function addGestureResponderImport(content) {
-  return content
-    .replace(
-      "import { Platform, StyleSheet } from 'react-native';",
-      "import { Platform, StyleSheet, type GestureResponderEvent } from 'react-native';"
-    )
-    .replace(
-      "import { Platform, View, type ViewProps } from 'react-native';",
-      "import { Platform, View, type GestureResponderEvent, type ViewProps } from 'react-native';"
-    )
-    .replace(
-      "  type ViewStyle,\n} from 'react-native';",
-      "  type ViewStyle,\n  type GestureResponderEvent,\n} from 'react-native';"
-    );
-}
-
-function applyOverlayCloseFix(content, primitiveName, contentTypeName) {
-  if (content.includes(`${primitiveName}.useRootContext()`)) {
-    return content;
-  }
-
-  content = addGestureResponderImport(content);
-  content = content.replace(
-    new RegExp(
-      `}: React\\.ComponentProps<typeof ${primitiveName.replace('.', '\\.')}.${contentTypeName}> & \\{\\n    portalHost\\?: string;\\n  \\}\\) \\{\\n  return \\(`
-    ),
-    `}: React.ComponentProps<typeof ${primitiveName}.${contentTypeName}> & {\n    portalHost?: string;\n  }) {\n  const { onOpenChange } = ${primitiveName}.useRootContext();\n\n  function onOverlayPress(event: GestureResponderEvent) {\n    if (event.target === event.currentTarget && !event.isDefaultPrevented()) {\n      onOpenChange(false);\n    }\n  }\n\n  return (`
-  );
-  return content;
-}
-
-function applyMenuOverlayCloseFix(content, primitiveName) {
-  if (!content.includes(`${primitiveName}.useRootContext()`)) {
-    content = addGestureResponderImport(content);
-    content = content.replace(
-      new RegExp(
-        `}: React\\.ComponentProps<typeof ${primitiveName.replace('.', '\\.')}.Content> & \\{\\n    overlayStyle\\?: StyleProp<ViewStyle>;\\n    overlayClassName\\?: string;\\n    portalHost\\?: string;\\n  \\}\\) \\{\\n  return \\(`
-      ),
-      `}: React.ComponentProps<typeof ${primitiveName}.Content> & {\n    overlayStyle?: StyleProp<ViewStyle>;\n    overlayClassName?: string;\n    portalHost?: string;\n  }) {\n  const { onOpenChange } = ${primitiveName}.useRootContext();\n\n  function onOverlayPress(event: GestureResponderEvent) {\n    if (event.target === event.currentTarget && !event.isDefaultPrevented()) {\n      onOpenChange(false);\n    }\n  }\n\n  return (`
-    );
-  }
-
-  return content.replace(
-    '          className={overlayClassName}>',
-    "          className={overlayClassName}\n          onPress={Platform.select({ web: onOverlayPress, native: undefined })}>"
-  );
-}
-
 function applyLvcnComponentFixes(fileName, content) {
   if (fileName === 'text.tsx') {
     if (!content.includes('const textStyle = Platform.select')) {
