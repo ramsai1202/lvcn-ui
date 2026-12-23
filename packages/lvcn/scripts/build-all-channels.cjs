@@ -14,7 +14,6 @@
 const { execSync } = require('child_process');
 const path = require('path');
 
-const SCRIPTS_DIR = __dirname;
 const PKG_DIR = path.resolve(__dirname, '..');
 
 function run(cmd, env = {}) {
