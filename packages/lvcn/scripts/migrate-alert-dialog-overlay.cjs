@@ -15,38 +15,6 @@ const path = require('path');
 
 const SRC = path.join(__dirname, '../registry-src');
 
-const HEADER_FROM = `function AlertDialogOverlay({
-  className,
-  children,
-  onPress,
-  ...props
-}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Overlay>, 'asChild'> & {
-  children?: React.ReactNode;
-}) {
-  const { onOpenChange } = AlertDialogPrimitive.useRootContext();
-
-  function onOverlayPress(event: GestureResponderEvent) {
-    onPress?.(event);
-    if (event.target === event.currentTarget && !event.isDefaultPrevented()) {
-      onOpenChange(false);
-    }
-  }
-
-  return (`;
-
-const HEADER_TO = `function AlertDialogOverlay({
-  className,
-  children,
-  ...props
-}: Omit<React.ComponentProps<typeof AlertDialogPrimitive.Overlay>, 'asChild'> & {
-  children?: React.ReactNode;
-}) {
-  return (`;
-
-const PRESS_FROM = `        {...props}
-        onPress={Platform.select({ web: onOverlayPress, native: onPress })}>`;
-const PRESS_TO = `        {...props}>`;
-
 let changed = 0;
 
 // Regexes rather than exact strings: these files vary in line endings and in the
